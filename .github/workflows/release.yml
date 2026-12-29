@@ -1,0 +1,54 @@
+name: Build & Release .slxp Plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-slxp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "${ANDROID_HOME:-}" ]; then
+            SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+            if [ -x "${SDKMANAGER}" ]; then
+              yes | "${SDKMANAGER}" --licenses >/dev/null 2>&1 || true
+            fi
+          fi
+      - name: Build .slxp plugin package
+        run: |
+          chmod +x gradlew
+          ./gradlew checkLicenseHeaders packageSlxp --no-daemon --stacktrace
+      - name: Upload Release Assets
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/outputs/slxp/*.slxp
+            build/outputs/slxp/*.sha256
+      - name: Notify SuperLyricX-Plugins Index Hub (optional instant sync)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          DISPATCH_TOKEN: ${{ secrets.SLX_INDEX_DISPATCH_TOKEN }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          if [ -z "${DISPATCH_TOKEN}" ]; then
+            echo "SLX_INDEX_DISPATCH_TOKEN not set; skipping instant dispatch (scheduled sync will still index this release)."
+            exit 0
+          fi
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${DISPATCH_TOKEN}" \
+            https://api.github.com/repos/SuperLyricX-Plugins/submission/dispatches \
+            -d "{\"event_type\":\"plugin-released\",\"client_payload\":{\"repo\":\"${REPO_NAME}\"}}"

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "com.example.slx.sample",
+  "name": "Sample SuperLyricX Plugin",
+  "version": "1.0.0",
+  "versionCode": 100,
+  "apiVersion": 1,
+  "minHostVersionCode": 100,
+  "author": "YourName",
+  "description": "Template demonstrating organic Resolver & AppHook interaction with SuperLyricX.",
+  "homepage": "https://github.com/HChenX/SuperLyricX-Plugin-Template",
+  "license": "GPL-3.0",
+  "kind": "HYBRID",
+  "targetPackages": ["com.apple.android.music"],
+  "entries": {
+    "appHook": "com.example.slx.sample.SampleAppHookPlugin",
+    "resolver": "com.example.slx.sample.SampleResolverPlugin"
+  },
+  "appHookPolicy": {
+    "holdOnTrackSwitch": true,
+    "holdTimeoutMs": 3500,
+    "timeoutPolicy": "FALLBACK_TO_CORE"
+  },
+  "permissions": [
+    "HOOK_TARGET_APP",
+    "SUBMIT_LYRIC",
+    "CORE_ONLINE_FETCH",
+    "NETWORK",
+    "DEXKIT"
+  ],
+  "settingsSchema": [
+    {
+      "key": "fallback_to_core",
+      "type": "BOOLEAN",
+      "title": "Fallback to SuperLyricX core on miss",
+      "summary": "Let SuperLyricX online search & audio recognition run when this plugin finds no lyrics",
+      "default": true
+    },
+    {
+      "key": "merge_core_translation",
+      "type": "BOOLEAN",
+      "title": "Merge translation from core online fetcher",
+      "summary": "Invoke SuperLyricX's built-in online fetcher to attach translations",
+      "default": false
+    },
+    {
+      "key": "enable_core_calibration",
+      "type": "BOOLEAN",
+      "title": "Enable core offset calibration",
+      "summary": "Run SuperLyricX audio/bluetooth offset calibration on top of plugin lyrics",
+      "default": false
+    }
+  ]
+}
