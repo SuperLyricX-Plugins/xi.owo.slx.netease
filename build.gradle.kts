@@ -1,3 +1,4 @@
+import com.android.build.api.artifact.SingleArtifact
 import groovy.json.JsonSlurper
 import java.io.File
 import java.security.MessageDigest
@@ -11,7 +12,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.slx.sample"
+    namespace = "xi.owo.slx.netease"
     compileSdk = 36
 
     defaultConfig {
@@ -24,22 +25,16 @@ android {
     }
 }
 
-val slxpBundle = configurations.create("slxpBundle") {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-}
-
 dependencies {
     // Provided by SuperLyricX host at runtime (never bundled into .slxp)
     compileOnly("com.github.HChenX:SuperLyricX:1.0.0")
     compileOnly("com.github.HChenX.HookTool:hooktool-kt:4.0.0")
     compileOnly("com.github.HChenX.HookTool:hooktool-xposed:4.0.0")
     compileOnly("io.github.libxposed:api:102.0.0")
-    compileOnly("org.luckypray:dexkit:2.3.1")
 
-    // Add pure-JVM libraries to BOTH `implementation` and `slxpBundle` if you want them packed into classes.dex:
-    // implementation("...")
-    // slxpBundle("...")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517")
+    testImplementation("com.github.HChenX:SuperLyricX:1.0.0")
 }
 
 abstract class PackageSlxpTask : DefaultTask() {
@@ -49,16 +44,8 @@ abstract class PackageSlxpTask : DefaultTask() {
     @get:InputFile
     abstract val aarFile: RegularFileProperty
 
-    @get:InputFiles
-    abstract val extraJars: ConfigurableFileCollection
-
-    @get:Optional
     @get:InputFile
     abstract val iconFile: RegularFileProperty
-
-    @get:Optional
-    @get:InputDirectory
-    abstract val assetsDir: DirectoryProperty
 
     @get:Input
     abstract val sdkDirPath: Property<String>
@@ -100,7 +87,7 @@ abstract class PackageSlxpTask : DefaultTask() {
         }
 
         val dexDir = File(workDir, "dex").apply { mkdirs() }
-        val cmd = mutableListOf(
+        val cmd = listOf(
             d8Exe.absolutePath,
             "--release",
             "--min-api",
@@ -109,12 +96,6 @@ abstract class PackageSlxpTask : DefaultTask() {
             dexDir.absolutePath,
             classesJar.absolutePath,
         )
-        for (jar in extraJars.files) {
-            if (jar.isFile && jar.name.endsWith(".jar")) {
-                cmd.add(jar.absolutePath)
-            }
-        }
-
         val process = ProcessBuilder(cmd)
             .redirectErrorStream(true)
             .start()
@@ -135,22 +116,7 @@ abstract class PackageSlxpTask : DefaultTask() {
             entries[dex.name] = dex.readBytes()
         }
 
-        val explicitIcon = iconFile.orNull?.asFile
-        val iconWebp = File(manifestFile.get().asFile.parentFile, "icon.webp")
-        val iconPng = File(manifestFile.get().asFile.parentFile, "icon.png")
-        when {
-            explicitIcon != null && explicitIcon.isFile -> entries[explicitIcon.name] = explicitIcon.readBytes()
-            iconWebp.isFile -> entries["icon.webp"] = iconWebp.readBytes()
-            iconPng.isFile -> entries["icon.png"] = iconPng.readBytes()
-        }
-
-        val assetsRoot = assetsDir.orNull?.asFile
-        if (assetsRoot != null && assetsRoot.isDirectory) {
-            assetsRoot.walkTopDown().filter { it.isFile }.sortedBy { it.path }.forEach { f ->
-                val rel = f.relativeTo(assetsRoot).invariantSeparatorsPath
-                entries["assets/$rel"] = f.readBytes()
-            }
-        }
+        entries["icon.png"] = iconFile.get().asFile.readBytes()
 
         val checksums = buildString {
             for ((path, bytes) in entries) {
@@ -163,7 +129,7 @@ abstract class PackageSlxpTask : DefaultTask() {
         val slxpFile = File(outRoot, "$pluginId-v$version.slxp")
         ZipOutputStream(slxpFile.outputStream()).use { zos ->
             for ((path, bytes) in entries) {
-                zos.putNextEntry(ZipEntry(path))
+                zos.putNextEntry(ZipEntry(path).apply { time = 0L })
                 zos.write(bytes)
                 zos.closeEntry()
             }
@@ -181,27 +147,21 @@ abstract class PackageSlxpTask : DefaultTask() {
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 }
 
-tasks.register<PackageSlxpTask>("packageSlxp") {
+val packageSlxp = tasks.register<PackageSlxpTask>("packageSlxp") {
     group = "build"
-    description = "Compiles plugin bytecode with d8 and packages a signed-checksum .slxp archive."
-    dependsOn("assembleRelease")
+    description = "Compiles plugin bytecode with d8 and packages a .slxp archive with SHA-256 checksums."
 
     manifestFile.set(layout.projectDirectory.file("slxp-plugin-manifest.json"))
-    aarFile.set(layout.buildDirectory.file("outputs/aar/${project.name}-release.aar"))
-    extraJars.from(slxpBundle)
-    val rootIconWebp = layout.projectDirectory.file("icon.webp")
-    val rootIconPng = layout.projectDirectory.file("icon.png")
-    when {
-        rootIconWebp.asFile.isFile -> iconFile.set(rootIconWebp)
-        rootIconPng.asFile.isFile -> iconFile.set(rootIconPng)
-    }
-    val assetsFolder = layout.projectDirectory.dir("src/main/assets")
-    if (assetsFolder.asFile.isDirectory) {
-        assetsDir.set(assetsFolder)
-    }
+    iconFile.set(layout.projectDirectory.file("icon.png"))
     sdkDirPath.set(androidComponents.sdkComponents.sdkDirectory.map { it.asFile.absolutePath })
     minApi.set(30)
     outputDir.set(layout.buildDirectory.dir("outputs/slxp"))
+}
+
+// A .slxp only consumes classes.jar from the release library.
+androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
+    val aar = variant.artifacts.get(SingleArtifact.AAR)
+    packageSlxp.configure { aarFile.set(aar) }
 }
 
 abstract class PluginLicenseHeaderTask : DefaultTask() {

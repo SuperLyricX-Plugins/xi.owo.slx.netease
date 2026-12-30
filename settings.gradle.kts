@@ -21,4 +21,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SuperLyricX-Plugin-Template"
+rootProject.name = "NetEaseLocalLyrics"
