@@ -88,13 +88,14 @@
 - 媒体会话缺少歌曲 ID 时等待播放信息更新后再次核对；跳过损坏缓存并尝试其他位置；忽略译文或音译中的 `//` 占位符；超长逐字歌词会降级为逐行并保留时间轴、翻译与音译。
 - 不联网，默认本地优先；可在设置中开启缺词交由 SuperLyricX、允许宿主校准偏移。导入后请强行停止并重新打开网易云音乐。
 
-## 本地构建与发布
+## 反馈
 
-```sh
-./gradlew testDebugUnitTest checkLicenseHeaders packageSlxp
-```
+提交 Issue 时请尽可能详细，列出问题、设备环境、软件版本和可能的复现方式。欢迎各位提交 PR 和 Issue 给本项目。
 
-产物位于 `build/outputs/slxp/`。推送 `v1.0.0` 标签后会自动发布并被商店索引。
+## Contributors
+
+- codex
+- dsh
 
 ## 参考与许可
 
