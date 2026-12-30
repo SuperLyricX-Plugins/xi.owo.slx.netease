@@ -93,11 +93,6 @@ Codex和DSH参与辅助构建
 
 提交 Issue 时请尽可能详细，列出问题、设备环境、软件版本和可能的复现方式。欢迎各位提交 PR 和 Issue 给本项目。
 
-## Contributors
-
-- codex
-- dsh
-
 ## 参考与许可
 
 工程采用 [官方插件模板](https://github.com/HChenX/SuperLyricX-Plugin-Template) 和 [插件 API](https://github.com/HChenX/SuperLyricX/tree/main/plugin-api)。参考了 [音璃](https://github.com/SuperLyricX-Plugins/io.github.whitemoon319.slx.yinli) 的本地优先策略、[波点音乐](https://github.com/SuperLyricX-Plugins/com.hchen.slx.bodian) 的 APP_HOOK 等待策略和 [Apple Music](https://github.com/SuperLyricX-Plugins/hk.uwu.slx.applemusic) 的媒体会话校验。项目采用 MIT 许可，模板许可保留于 [LICENSE](./LICENSE)。
