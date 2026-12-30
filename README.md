@@ -1,5 +1,7 @@
 # 网易云音乐本地歌词 SuperLyricX 插件 (`xi.owo.slx.netease`)
 
+<img src="icon.png" alt="本地歌词插件图标" width="80">
+
 基于 [SuperLyricX Plugin API](https://github.com/HChenX/SuperLyricX) 与 [SuperLyricX-Plugin-Template](https://github.com/HChenX/SuperLyricX-Plugin-Template) 构建的纯 `APP_HOOK` 插件，面向网易云音乐（`com.netease.cloudmusic`）。
 
 插件从网易云已加载的歌词对象或当前歌曲的本地缓存取词，通过宿主发布，支持逐字 YRC、逐行 LRC、翻译、音译，以及网易云明确标记的纯音乐；不发起网络请求，不修改缓存。
@@ -88,25 +90,11 @@
 
 ## 本地构建与发布
 
-使用 JDK 21、Android SDK Command-line Tools、SDK Platform 36 和 Build Tools 36.0.0。将 `ANDROID_HOME` 指向 SDK 根目录，确保 `java` 对应 JDK 21。首次构建需要访问 Gradle、Google Maven、Maven Central 和 JitPack。
-
 ```sh
-export ANDROID_HOME="$HOME/Android/Sdk"
-"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-sh gradlew --max-workers=2 testDebugUnitTest packageSlxp
-(cd build/outputs/slxp && sha256sum -c xi.owo.slx.netease-v1.0.0.slxp.sha256)
+./gradlew testDebugUnitTest checkLicenseHeaders packageSlxp
 ```
 
-产物位于 `build/outputs/slxp/`：
-
-- `xi.owo.slx.netease-v1.0.0.slxp`
-- `xi.owo.slx.netease-v1.0.0.slxp.sha256`
-
-在 SuperLyricX 中点击 **插件 -> 右上角 `+`（导入本地 `.slxp`）** 即可安装测试；推送至 `SuperLyricX-Plugins/xi.owo.slx.netease` 并打标签 `git tag v1.0.0 && git push --tags` 即可自动发布并被商店索引。Windows 上可用 `gradlew.bat testDebugUnitTest packageSlxp`。
-
-## License
-
-[MIT License](./LICENSE)
+产物位于 `build/outputs/slxp/`。推送 `v1.0.0` 标签后会自动发布并被商店索引。
 
 ## 参考与许可
 
