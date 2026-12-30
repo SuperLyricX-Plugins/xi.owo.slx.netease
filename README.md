@@ -3,6 +3,7 @@
 <img src="icon.png" alt="本地歌词插件图标" width="80">
 
 基于 [SuperLyricX Plugin API](https://github.com/HChenX/SuperLyricX) 与 [SuperLyricX-Plugin-Template](https://github.com/HChenX/SuperLyricX-Plugin-Template) 构建的纯 `APP_HOOK` 插件，面向网易云音乐（`com.netease.cloudmusic`）。
+Codex和DSH参与辅助构建
 
 插件从网易云已加载的歌词对象或当前歌曲的本地缓存取词，通过宿主发布，支持逐字 YRC、逐行 LRC、翻译、音译，以及网易云明确标记的纯音乐；不发起网络请求，不修改缓存。
 
@@ -28,7 +29,7 @@
 
 ## 安装
 
-1. 从 [Releases](https://github.com/SuperLyricX-Plugins/xi.owo.slx.netease/releases) 下载 `xi.owo.slx.netease-v1.0.0.slxp`（或使用项目 `dist/` 中同名文件）。
+1. 从 [Releases](https://github.com/SuperLyricX-Plugins/xi.owo.slx.netease/releases) 下载 `xi.owo.slx.netease-v1.0.0.slxp`
 2. 在 SuperLyricX 的「插件」页点击右上角「+」，导入该文件。
 3. 启用插件，按提示允许网易云音乐作用域，并确认网易云音乐未被宿主列入黑名单。
 4. 强行停止并重新打开网易云音乐。
